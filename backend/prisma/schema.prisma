@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model User {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  fullName   String?
+  password   String
+  role       String   @default("user")
+  balance    Float    @default(0)
+  kycStatus  String   @default("pending")
+  createdAt  DateTime @default(now())
+  accounts   Account[]
+}
+model Account {
+  id        String   @id @default(uuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  type      String
+  currency  String   @default("USD")
+  balance   Float    @default(0)
+  createdAt DateTime @default(now())
+}
+model Instrument {
+  id        Int     @id @default(autoincrement())
+  symbol    String  @unique
+  name      String
+  category  String
+  tickSize  Float
+}
+model Order {
+  id           String   @id @default(uuid())
+  account      Account  @relation(fields: [accountId], references: [id])
+  accountId    String
+  instrument   Instrument @relation(fields: [instrumentId], references: [id])
+  instrumentId Int
+  side         String
+  quantity     Float
+  price        Float
+  status       String   @default("pending")
+  createdAt    DateTime @default(now())
+}
